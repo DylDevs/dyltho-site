@@ -1,10 +1,10 @@
 :root {
-  --surface: #7ec8d8;    
-  --mid: #2a6f8f;        
-  --deep: #0b3c5d;       
-  --superdeep: #061e30;      
-  --foam: #f0f9fb;       
-  --accent: #4db8c9;      
+  --background: #0b0c1a;        
+  --accent2: #1a1b3a;       
+  --galaxy: #2e1a47;     
+  --bright: #e0e7ff;       
+  --accent: #7c5cff;      
+  --glow: #a78bfa;         
 }
 
 * {
@@ -14,30 +14,38 @@
 body {
   margin: 0;
   font-family: "Trebuchet MS", Arial, sans-serif;
-  background: var(--foam);
-  color: var(--trench);
+  background: var(--background);
+  color: var(--bright);
   line-height: 1.6;
 }
 
 header {
-  background: linear-gradient(180deg, var(--surface), var(--mid), var(--deep), var(--superdeep));
-  color: white;
+  background: linear-gradient(180deg, var(--galaxy), var(--accent2), var(--background));
+  color: var(--bright);
   padding: 3.5rem 1.5rem;
-  border-bottom: 4px solid var(--accent);
+  border-bottom: 3px solid var(--accent);
+  text-align: center;
 }
 
 header h1 {
   margin: 0;
-  font-size: 2.5rem;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  font-size: 2.6rem;
+  letter-spacing: 1px;
+  text-shadow: 0 0 12px rgba(124, 92, 255, 0.5);
 }
 
 main {
   max-width: 700px;
-  margin: 2rem auto;
+  margin: 2.5rem auto;
   padding: 0 1.5rem;
 }
 
 a {
-  color: var(--mid);
+  color: var(--glow);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(167, 139, 250, 0.6);
 }
