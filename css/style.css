@@ -49,3 +49,38 @@ a:hover {
   color: var(--accent);
   text-shadow: 0 0 8px rgba(167, 139, 250, 0.6);
 }
+
+.sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  width: 130px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--bright));
+  box-shadow: 0 0 8px var(--glow);
+  opacity: 0;
+  animation: shoot 8s linear infinite;
+}
+
+.star:nth-child(1) { top: 5%;  left: 10%; animation-delay: 0s;   animation-duration: 7s; }
+.star:nth-child(2) { top: 15%; left: 55%; animation-delay: 2.5s; animation-duration: 9s; }
+.star:nth-child(3) { top: 30%; left: 25%; animation-delay: 5s;   animation-duration: 8s; }
+.star:nth-child(4) { top: 8%;  left: 80%; animation-delay: 1s;   animation-duration: 11s; }
+.star:nth-child(5) { top: 45%; left: 5%;  animation-delay: 6.5s; animation-duration: 10s; }
+
+@keyframes shoot {
+  0%   { opacity: 0; transform: rotate(35deg) translateX(0); }
+  3%   { opacity: 1; }
+  12%  { opacity: 0; transform: rotate(35deg) translateX(1000px); }
+  100% { opacity: 0; transform: rotate(35deg) translateX(1000px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star { display: none; }
+}
