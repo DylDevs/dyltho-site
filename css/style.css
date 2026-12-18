@@ -1,8 +1,9 @@
 :root {
-  --deep: #0a2540;
-  --sea: #0f6b8f;
-  --aqua: #3fc1c9;
-  --foam: #e8f7f8;
+  --deep: #1a4a6e;      /* deeper ocean blue */
+  --sea: #3a7ca5;       /* mid ocean */
+  --aqua: #7ec8d8;      /* soft light aqua */
+  --foam: #f0f9fb;      /* very light sea foam */
+  --sand: #e8f4f8;      /* soft background tint */
 }
 
 * {
@@ -18,7 +19,7 @@ body {
 }
 
 header {
-  background: linear-gradient(180deg, var(--deep), var(--sea));
+  background: linear-gradient(180deg, var(--sea), var(--deep));
   color: white;
   padding: 3rem 1.5rem;
   border-bottom: 4px solid var(--aqua);
