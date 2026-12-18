@@ -1,9 +1,10 @@
 :root {
-  --deep: #1a4a6e;      /* deeper ocean blue */
-  --sea: #3a7ca5;       /* mid ocean */
-  --aqua: #7ec8d8;      /* soft light aqua */
-  --foam: #f0f9fb;      /* very light sea foam */
-  --sand: #e8f4f8;      /* soft background tint */
+  --surface: #7ec8d8;    
+  --mid: #2a6f8f;        
+  --deep: #0b3c5d;       
+  --superdeep: #061e30;      
+  --foam: #f0f9fb;       
+  --accent: #4db8c9;      
 }
 
 * {
@@ -14,20 +15,21 @@ body {
   margin: 0;
   font-family: "Trebuchet MS", Arial, sans-serif;
   background: var(--foam);
-  color: var(--deep);
+  color: var(--trench);
   line-height: 1.6;
 }
 
 header {
-  background: linear-gradient(180deg, var(--sea), var(--deep));
+  background: linear-gradient(180deg, var(--surface), var(--mid), var(--deep), var(--superdeep));
   color: white;
-  padding: 3rem 1.5rem;
-  border-bottom: 4px solid var(--aqua);
+  padding: 3.5rem 1.5rem;
+  border-bottom: 4px solid var(--accent);
 }
 
 header h1 {
   margin: 0;
   font-size: 2.5rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 main {
@@ -37,5 +39,5 @@ main {
 }
 
 a {
-  color: var(--sea);
+  color: var(--mid);
 }
