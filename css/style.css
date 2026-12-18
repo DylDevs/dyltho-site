@@ -1,0 +1,40 @@
+:root {
+  --deep: #0a2540;
+  --sea: #0f6b8f;
+  --aqua: #3fc1c9;
+  --foam: #e8f7f8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  background: var(--foam);
+  color: var(--deep);
+  line-height: 1.6;
+}
+
+header {
+  background: linear-gradient(180deg, var(--deep), var(--sea));
+  color: white;
+  padding: 3rem 1.5rem;
+  border-bottom: 4px solid var(--aqua);
+}
+
+header h1 {
+  margin: 0;
+  font-size: 2.5rem;
+}
+
+main {
+  max-width: 700px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+}
+
+a {
+  color: var(--sea);
+}
