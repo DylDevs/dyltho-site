@@ -279,3 +279,106 @@ a:hover {
   .cosmos, .cosmos * { animation: none !important; }
   .cosmos *::before, .cosmos *::after { animation: none !important; }
 }
+
+/*about page: floating text and panels */
+.float-text {
+  display: inline-block;
+  animation: bob 5s ease-in-out infinite alternate,
+             glowpulse 3s ease-in-out infinite alternate;
+}
+
+@keyframes bob {
+  from { transform: translateY(0) rotate(-0.5deg); }
+  to   { transform: translateY(-12px) rotate(0.5deg); }
+}
+
+@keyframes glowpulse {
+  from { text-shadow: 0 0 8px rgba(124, 92, 255, 0.4); }
+  to   { text-shadow: 0 0 22px rgba(167, 139, 250, 0.9), 0 0 40px rgba(124, 92, 255, 0.5); }
+}
+
+/* words drifting through space (they live inside .cosmos) */
+.word {
+  position: absolute;
+  font-size: 1.4rem;
+  letter-spacing: 2px;
+  color: var(--glow);
+  opacity: 0.35;
+  text-shadow: 0 0 12px var(--accent);
+  animation: wander 20s ease-in-out infinite alternate;
+}
+
+.word:nth-of-type(1) { top: 22%; left: 8%; }
+.word:nth-of-type(2) { top: 48%; left: 62%; animation-delay: -6s; animation-duration: 26s; }
+.word:nth-of-type(3) { top: 75%; left: 28%; animation-delay: -12s; }
+.word:nth-of-type(4) { top: 34%; left: 44%; animation-delay: -3s; animation-duration: 30s; }
+.word:nth-of-type(5) { top: 86%; left: 70%; animation-delay: -9s; }
+
+@keyframes wander {
+  from { transform: translate(0, 0) rotate(-3deg); }
+  to   { transform: translate(40px, -30px) rotate(3deg); }
+}
+
+/* ---------- NAV LINKS (temporary, proper dropdown nav is next) ---------- */
+.mini-nav {
+  margin-top: 1rem;
+}
+
+.mini-nav a {
+  display: inline-block;
+  margin: 0.2rem 0.4rem;
+  padding: 0.3rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+}
+
+.mini-nav a:hover {
+  background: rgba(124, 92, 255, 0.25);
+}
+
+/* ---------- FLOATING PANELS (About page) ---------- */
+.panel {
+  background: rgba(26, 27, 58, 0.55);
+  border: 1px solid rgba(124, 92, 255, 0.45);
+  border-radius: 16px;
+  padding: 1.2rem 1.5rem;
+  margin: 1.5rem 0;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 24px rgba(124, 92, 255, 0.25);
+  animation: levitate 7s ease-in-out infinite alternate;
+}
+
+.panel:nth-child(even) {
+  animation-duration: 9s;
+  animation-direction: alternate-reverse;
+}
+
+.panel h2 {
+  margin-top: 0;
+  color: var(--glow);
+}
+
+@keyframes levitate {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-8px); }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(124, 92, 255, 0.2);
+  border: 1px solid var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-text, .panel { animation: none !important; }
+}
