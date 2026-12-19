@@ -62,7 +62,7 @@
   document.body.appendChild(hud);
   const hint = document.createElement('div'); hint.id = 'hint'; hint.textContent = 'Scroll to dive'; document.body.appendChild(hint);
   const banner = document.createElement('div'); banner.id = 'banner'; document.body.appendChild(banner);
-  const ZD = { 'Sunlight Zone': '0 - 199', 'Twilight Zone': '200 - 999', 'Midnight Zone': '1,000 - 3,799', 'Abyssal Floor': '3,800', 'The Wreck': '4,100' };
+  const ZD = { 'Sunlight Zone': '0 - 199', 'Twilight Zone': '200 - 999', 'Midnight Zone': '1,000 - 3,799', 'Abyssal Floor': '3,800 +'};
   const hz = hud.querySelector('.hz'), hm = hud.querySelector('.hm'), hgi = hud.querySelector('i');
   let zNow = '', mNow = -1, hintNow = 1;
   function hudUpdate() {
