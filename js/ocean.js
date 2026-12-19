@@ -57,35 +57,29 @@
   /* ================= HUD: depth gauge + scroll hint ================= */
   const KEYS = [[0, 0], [.16, 200], [.4, 1000], [.82, 3800], [1, 4100]];
   const meters = (p) => { for (let i = 1; i < KEYS.length; i++) if (p <= KEYS[i][0]) return mix(KEYS[i - 1][1], KEYS[i][1], (p - KEYS[i - 1][0]) / (KEYS[i][0] - KEYS[i - 1][0])); return 4100; };
-  const zone = (p) => p < .16 ? 'Sunlight Zone' : p < .4 ? 'Twilight Zone' : p < .82 ? 'Midnight Zone' : p < .985 ? 'Abyssal Floor' : 'The Wreck';
+  const zone = (p) => p < .16 ? 'Sunlight Zone' : p < .4 ? 'Twilight Zone' : p < .82 ? 'Midnight Zone' : 'Abyssal Floor';
   const hud = document.createElement('div'); hud.id = 'hud';
   hud.innerHTML = '<div class="hz"></div><div class="hm"></div><div class="hg"><i></i></div>';
   document.body.appendChild(hud);
   const hint = document.createElement('div'); hint.id = 'hint'; hint.textContent = 'Scroll to dive'; document.body.appendChild(hint);
   const banner = document.createElement('div'); banner.id = 'banner'; document.body.appendChild(banner);
-  const ZD = { 'Sunlight Zone': '0 - 199', 'Twilight Zone': '200 - 999', 'Midnight Zone': '1,000 - 3,799', 'Abyssal Floor': '3,800 +'};
+  const ZD = { 'Sunlight Zone': '0 - 199', 'Twilight Zone': '200 - 999', 'Midnight Zone': '1,000 - 3,799', 'Abyssal Floor': '3,800+' };
   const hz = hud.querySelector('.hz'), hm = hud.querySelector('.hm'), hgi = hud.querySelector('i');
   let zNow = '', mNow = -1, hintNow = 1;
   function hudUpdate() {
     const m = Math.round(meters(prog) / 10) * 10, z = zone(prog);
-    const atWreck = z === 'The Wreck';
-
     if (m !== mNow) {
       mNow = m;
-      hm.textContent = atWreck ? '' : m.toLocaleString('en-GB') + ' m';
+      hm.textContent = m.toLocaleString('en-GB') + ' m';
       hgi.style.transform = 'scaleY(' + prog.toFixed(3) + ')';
     }
     if (z !== zNow) {
-      if (zNow && !atWreck) {                                        // announce each new zone except The Wreck
+      if (zNow) {                                                  // announce each new zone
         banner.innerHTML = `<b>${z}</b><small>${ZD[z]} m</small>`;
         banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
       }
       zNow = z;
-      hz.textContent = atWreck ? '' : z;
-    }
-    if (atWreck) {
-      hz.textContent = '';
-      hm.textContent = '';
+      hz.textContent = z;
     }
     const ho = cam > H * .15 ? 0 : 1;
     if (ho !== hintNow) { hintNow = ho; hint.style.opacity = ho; }
