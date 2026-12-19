@@ -1,3 +1,4 @@
+
 /* js/ocean.js - procedural deep-sea dive drawn on <canvas id="sea">.
    Scroll to dive: sunlit reef -> twilight -> midnight -> abyss -> shipwreck. Mouse = parallax. */
 (() => {
@@ -62,18 +63,29 @@
   document.body.appendChild(hud);
   const hint = document.createElement('div'); hint.id = 'hint'; hint.textContent = 'Scroll to dive'; document.body.appendChild(hint);
   const banner = document.createElement('div'); banner.id = 'banner'; document.body.appendChild(banner);
-  const ZD = { 'Sunlight Zone': '0 - 199', 'Twilight Zone': '200 - 999', 'Midnight Zone': '1,000 - 3,799', 'Abyssal Floor': '3,800 +'};
+  const ZD = { 'Sunlight Zone': '0 - 199', 'Twilight Zone': '200 - 999', 'Midnight Zone': '1,000 - 3,799', 'Abyssal Floor': '3,800 - ?'};
   const hz = hud.querySelector('.hz'), hm = hud.querySelector('.hm'), hgi = hud.querySelector('i');
   let zNow = '', mNow = -1, hintNow = 1;
   function hudUpdate() {
     const m = Math.round(meters(prog) / 10) * 10, z = zone(prog);
-    if (m !== mNow) { mNow = m; hm.textContent = m.toLocaleString('en-GB') + ' m'; hgi.style.transform = 'scaleY(' + prog.toFixed(3) + ')'; }
+    const atWreck = z === 'The Wreck';
+
+    if (m !== mNow) {
+      mNow = m;
+      hm.textContent = atWreck ? '' : m.toLocaleString('en-GB') + ' m';
+      hgi.style.transform = 'scaleY(' + prog.toFixed(3) + ')';
+    }
     if (z !== zNow) {
-      if (zNow) {                                                  // announce each new zone
+      if (zNow && !atWreck) {                                        // announce each new zone except The Wreck
         banner.innerHTML = `<b>${z}</b><small>${ZD[z]} m</small>`;
         banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
       }
-      zNow = z; hz.textContent = z;
+      zNow = z;
+      hz.textContent = atWreck ? '' : z;
+    }
+    if (atWreck) {
+      hz.textContent = '';
+      hm.textContent = '';
     }
     const ho = cam > H * .15 ? 0 : 1;
     if (ho !== hintNow) { hintNow = ho; hint.style.opacity = ho; }
