@@ -31,7 +31,7 @@
 
   let W, H, D, U, WORLD, FH, WW, WC, cam = 0, camT = 0, lit = 1, dark = 0, prog = 0;
   let time = 0, mx = 0, my = 0, tx = 0, ty = 0, last = performance.now();
-  let far, mid, reef, floorC, wreckC, chestC, cave, caus, ccx, cimg, anem, sharks, school, lant;
+  let far, mid, reef, wallC, wallH, wallY0, floorC, wreckC, chestC, cave, caus, ccx, cimg, anem, sharks, school, lant;
   let fishes, jellies, bubbles, snow, kelp, deep, vents, sparks;
 
   const layer = (h = H) => {
@@ -40,6 +40,17 @@
   };
   const sandY = (i) => H * .93 - fbm(i / 150, 9, 3) * H * .07;
   const floorWY = (i) => WORLD - H * .17 - (fbm(i / 170 + 40, 3, 3) - .5) * H * .06;
+  const wallX = (y) => {                                          // the reef drop-off: rock lies to the LEFT of this line
+    const t = clamp((y - H * .9) / (H * 1.7));
+    const x = W * (1.05 - .98 * Math.pow(t, .8)) + (fbm(y / 240 + 11, 2, 3) - .5) * W * .2 * (.25 + .75 * t)
+      + Math.pow(Math.max(0, Math.sin(y / (H * .11))), 8) * W * .04;     // ledges
+    return Math.max(W * .02, x);
+  };
+  const fadeBottom = (x, from) => {                               // melt a layer's hard bottom edge into the water
+    x.save(); x.globalCompositeOperation = 'destination-out';
+    const g = x.createLinearGradient(0, H * from, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+    x.fillStyle = g; x.fillRect(0, H * from, W, H * (1 - from)); x.restore();
+  };
 
   /* ================= HUD: depth gauge + scroll hint ================= */
   const KEYS = [[0, 0], [.16, 200], [.4, 1000], [.82, 3800], [1, 4100]];
@@ -49,12 +60,20 @@
   hud.innerHTML = '<div class="hz"></div><div class="hm"></div><div class="hg"><i></i></div>';
   document.body.appendChild(hud);
   const hint = document.createElement('div'); hint.id = 'hint'; hint.textContent = 'Scroll to dive'; document.body.appendChild(hint);
+  const banner = document.createElement('div'); banner.id = 'banner'; document.body.appendChild(banner);
+  const ZD = { 'Sunlight Zone': '0', 'Twilight Zone': '200', 'Midnight Zone': '1,000', 'Abyssal Floor': '3,800', 'The Wreck': '4,100' };
   const hz = hud.querySelector('.hz'), hm = hud.querySelector('.hm'), hgi = hud.querySelector('i');
   let zNow = '', mNow = -1;
   function hudUpdate() {
     const m = Math.round(meters(prog) / 10) * 10, z = zone(prog);
     if (m !== mNow) { mNow = m; hm.textContent = m.toLocaleString('en-GB') + ' m'; hgi.style.height = (prog * 100).toFixed(1) + '%'; }
-    if (z !== zNow) { zNow = z; hz.textContent = z; }
+    if (z !== zNow) {
+      if (zNow) {                                                  // announce each new zone
+        banner.innerHTML = `<b>${z}</b><small>${ZD[z]} m</small>`;
+        banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
+      }
+      zNow = z; hz.textContent = z;
+    }
     hint.style.opacity = cam > H * .15 ? 0 : 1;
   }
 
@@ -65,6 +84,7 @@
     x.fillStyle = g; x.beginPath(); x.moveTo(0, H);
     for (let i = 0; i <= W; i += 8) x.lineTo(i, H * .8 - fbm(i / 320 + 1, 2, 4) * H * .42);
     x.lineTo(W, H); x.fill();
+    fadeBottom(x, .86);
     return c;
   }
 
@@ -97,6 +117,7 @@
     const dg = x.createRadialGradient(cx, cy, 0, cx, cy, rx * 1.1); dg.addColorStop(0, '#000409'); dg.addColorStop(1, '#021423');
     x.fillStyle = dg; hole(); x.fill();
     x.strokeStyle = 'rgba(110,230,240,.22)'; x.lineWidth = 3; hole(); x.stroke();
+    fadeBottom(x, .86);
     cave = { cx, cy, rx, ry };
     return c;
   }
@@ -152,16 +173,22 @@
 
   function paintReef() {
     const [c, x] = layer(), sg = x.createLinearGradient(0, H * .86, 0, H);
-    sg.addColorStop(0, '#3d8a8c'); sg.addColorStop(1, '#0c3340');
-    x.fillStyle = sg; x.beginPath(); x.moveTo(0, H);
-    for (let i = 0; i <= W; i += 8) x.lineTo(i, sandY(i));
-    x.lineTo(W, H); x.fill();
+    sg.addColorStop(0, '#3d8a8c'); sg.addColorStop(1, 'rgb(22,78,96)');   // ends in the colour the cliff wall starts with
+    const body = () => {                                           // sand shelf whose right side follows the drop-off
+      x.beginPath(); x.moveTo(0, H);
+      for (let i = 0; i <= W; i += 8) x.lineTo(i, sandY(i));
+      for (let y = sandY(W); y <= H; y += 6) x.lineTo(wallX(y), y);
+      x.lineTo(wallX(H), H); x.closePath();
+    };
+    x.fillStyle = sg; body(); x.fill();
+    x.save(); body(); x.clip();
     x.strokeStyle = 'rgba(200,255,255,.07)'; x.lineWidth = 2;
     for (let j = 0; j < 10; j++) {
       x.beginPath();
       for (let i = 0; i <= W; i += 10) x.lineTo(i, sandY(i) + 10 + j * (H * .07 / 10) + Math.sin(i * .03 + j) * 3);
       x.stroke();
     }
+    x.restore();
     const cols = [[255, 110, 130], [255, 150, 70], [190, 100, 255], [255, 210, 90], [70, 225, 200], [255, 90, 190]];
     const items = Array.from({ length: Math.round(W / 70) }, () => ({ x: rand(-.02, 1.02) * W, s: rand(.6, 1.4), t: Math.random(), c: pick(cols), z: Math.random() })).sort((a, b) => a.z - b.z);
     for (const it of items) {
@@ -171,7 +198,58 @@
       else if (it.t < .8) tubes(x, it.x, by + 4, s, it.c, f);
       else fan(x, it.x, by, s * 1.5, it.c, f);
     }
-    rock(x, W * .04, H * .98, U * .12); rock(x, W * .97, H * .99, U * .15); rock(x, W * .5, H * 1.01, U * .09);
+    rock(x, W * .04, H * .98, U * .12); rock(x, W * .8, H * 1.0, U * .1); rock(x, W * .5, H * 1.01, U * .09);
+    fadeBottom(x, .955);
+    return c;
+  }
+
+  /* ---- the drop-off: the reef sits on a cliff that tapers away into the blue as you sink ---- */
+  function paintWall() {
+    const y0 = H * .95, hh = H * 2.4, sc = Math.min(D, 1.25);
+    wallY0 = y0; wallH = hh;
+    const c = document.createElement('canvas'); c.width = W * sc; c.height = hh * sc;
+    const x = c.getContext('2d'); x.scale(sc, sc); x.translate(0, -y0);        // paint in the same coordinates as the reef layer
+    const body = () => {
+      x.beginPath(); x.moveTo(0, y0);
+      for (let y = y0; y <= y0 + hh; y += 6) x.lineTo(wallX(y), y);
+      x.lineTo(0, y0 + hh); x.closePath();
+    };
+    const g = x.createLinearGradient(0, H, 0, H + hh * .8);
+    g.addColorStop(0, 'rgb(22,78,96)'); g.addColorStop(.4, 'rgb(10,44,62)'); g.addColorStop(1, 'rgb(3,15,26)');
+    x.fillStyle = g; body(); x.fill();
+    x.save(); body(); x.clip();
+    for (let j = 0; j < 70; j++) {                                              // rock strata
+      const yy = y0 + j * (hh / 70);
+      x.strokeStyle = j % 2 ? 'rgba(0,10,20,.16)' : 'rgba(120,200,215,.05)'; x.lineWidth = rand(1, 3); x.beginPath();
+      for (let i = 0; i <= W; i += 12) x.lineTo(i, yy + Math.sin(i * .01 + j) * 6 + (fbm(i / 90, j) - .5) * 16);
+      x.stroke();
+    }
+    for (let k = 0; k < 300; k++) {                                             // mottling
+      x.fillStyle = Math.random() < .55 ? 'rgba(0,10,20,.16)' : 'rgba(110,200,220,.05)';
+      const w = rand(18, 110); x.beginPath(); x.ellipse(rand(0, W), rand(y0, y0 + hh), w, w * rand(.12, .35), rand(-.3, .3), 0, TAU); x.fill();
+    }
+    x.strokeStyle = 'rgba(0,6,14,.5)'; x.lineCap = 'round';
+    for (let k = 0; k < 16; k++) {                                              // crevices
+      let cx = rand(0, W * .7), cy = rand(y0, y0 + hh * .8);
+      x.lineWidth = rand(2, 4); x.beginPath(); x.moveTo(cx, cy);
+      for (let q = 0; q < 8; q++) { cx += rand(-8, 8); cy += rand(10, 26); x.lineTo(cx, cy); }
+      x.stroke();
+    }
+    x.restore();
+    const cols = [[255, 110, 130], [255, 150, 70], [190, 100, 255], [255, 210, 90], [70, 225, 200], [255, 90, 190]];
+    for (let y = y0 + 10; y < y0 + hh * .45; y += rand(20, 40)) {               // reef life clinging to the cliff, thinning out with depth
+      const t = (y - y0) / (hh * .45), f = .2 + t * .7, px = wallX(y), col = pick(cols), s = U * rand(.025, .045) * (1 - t * .5);
+      if (Math.random() < .3) { x.save(); x.translate(px, y); x.rotate(Math.PI / 2); fan(x, 0, 0, s * 1.8, col, f); x.restore(); }
+      else { x.shadowColor = rgb(col, f); x.shadowBlur = 8; branch(x, px, y, s, rand(-.7, .5), s * .2, rgb(col, f), 3); x.shadowBlur = 0; }
+    }
+    x.lineWidth = 2;
+    for (let y = y0; y < y0 + hh; y += 8) {                                     // rim light along the cliff edge
+      x.strokeStyle = `rgba(120,230,240,${.22 * (1 - (y - y0) / hh)})`;
+      x.beginPath(); x.moveTo(wallX(y), y); x.lineTo(wallX(y + 8), y + 8); x.stroke();
+    }
+    x.globalCompositeOperation = 'destination-out';                             // the wall dissolves into the dark at its lower end
+    const fg = x.createLinearGradient(0, y0 + hh * .62, 0, y0 + hh); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,1)');
+    x.fillStyle = fg; x.fillRect(-10, y0 + hh * .62, W + 20, hh * .38);
     return c;
   }
 
@@ -656,6 +734,11 @@
     ctx.globalCompositeOperation = 'source-over';
   }
 
+  function drawWall() {
+    const sy = (H + 40) / H, top = -20 - my * 24 + wallY0 * sy - cam, hh = wallH * sy;
+    if (top > H || top + hh < 0) return;
+    ctx.drawImage(wallC, -30 - mx * 48, top, W + 60, hh);
+  }
   function drawKelp() {
     for (const k of kelp) {
       const f = (1 - k.z) * .5, x0 = k.x - mx * (30 + k.z * 18), n = 18, P = [];
@@ -743,7 +826,7 @@
     WORLD = Math.max(5.2 * H, document.documentElement.scrollHeight); FH = H * .5;
     WW = clamp(W * .5, 300, 760); WC = U * .16;
     cv.width = W * D; cv.height = H * D;
-    far = paintFar(); mid = paintMid(); reef = paintReef(); floorC = paintFloor(); wreckC = paintWreck(WW); chestC = paintChest(WC);
+    far = paintFar(); mid = paintMid(); reef = paintReef(); wallC = paintWall(); floorC = paintFloor(); wreckC = paintWreck(WW); chestC = paintChest(WC);
     caus = document.createElement('canvas'); caus.width = Math.ceil(W / 9); caus.height = Math.ceil(H * .6 / 9);
     ccx = caus.getContext('2d'); cimg = ccx.createImageData(caus.width, caus.height);
 
@@ -811,6 +894,9 @@
       ctx.restore();
       if (fadeA > .01) put(mid, 26, .75, fadeA);
       ctx.save(); ctx.translate(0, -cam); drawKelp(); ctx.restore();
+    }
+    drawWall();                                                       // the cliff the reef sits on, tapering away below it
+    if (cam < H * 1.8) {
       put(reef, 48, 1, 1);
       ctx.save(); ctx.translate(0, -cam); drawAnemone(); drawFish(); ctx.restore();
     }

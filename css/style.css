@@ -79,29 +79,6 @@ a:hover { color: var(--coral); text-shadow: 0 0 8px rgba(255, 122, 107, 0.6); }
   height: 100%;
 }
 
-.word {
-  position: absolute;
-  font-size: 1.3rem;
-  letter-spacing: 2px;
-  color: var(--foam);
-  opacity: 0.26;
-  text-shadow: 0 0 10px var(--aqua);
-  animation: drift 22s ease-in-out infinite alternate;
-}
-
-.word:nth-of-type(1) { top: 22%; left: 8%; }
-.word:nth-of-type(2) { top: 48%; left: 62%; animation-delay: -6s; animation-duration: 26s; }
-.word:nth-of-type(3) { top: 75%; left: 28%; animation-delay: -12s; }
-.word:nth-of-type(4) { top: 34%; left: 44%; animation-delay: -3s; animation-duration: 30s; }
-.word:nth-of-type(5) { top: 86%; left: 70%; animation-delay: -9s; }
-.word:nth-of-type(6) { top: 62%; left: 14%; animation-delay: -15s; animation-duration: 24s; }
-.word:nth-of-type(7) { top: 12%; left: 30%; animation-delay: -4s; animation-duration: 28s; }
-
-@keyframes drift {
-  from { transform: translate(0, 0) rotate(-2deg); }
-  to   { transform: translate(30px, -60px) rotate(2deg); }
-}
-
 /* ---------- FLOATING TEXT, NAV, PANELS ---------- */
 .float-text {
   display: inline-block;
@@ -160,7 +137,8 @@ a:hover { color: var(--coral); text-shadow: 0 0 8px rgba(255, 122, 107, 0.6); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word, .float-text, .panel, header::after, #hint { animation: none !important; }
+  .float-text, .panel, header::after, #hint { animation: none !important; }
+  #banner { display: none; }
 }
 
 /* ---------- DIVE GAUGE + SCROLL HINT (created by ocean.js) ---------- */
@@ -242,4 +220,43 @@ a:hover { color: var(--coral); text-shadow: 0 0 8px rgba(255, 122, 107, 0.6); }
 @media (max-width: 700px) {
   #hud { width: 74px; right: 6px; font-size: 0.65rem; }
   #hud .hg { height: 80px; }
+}
+
+/* ---------- ZONE BANNER (pops up when you enter a new zone) ---------- */
+#banner {
+  position: fixed;
+  left: 50%;
+  top: 34%;
+  transform: translateX(-50%);
+  z-index: 19;
+  pointer-events: none;
+  text-align: center;
+  opacity: 0;
+  color: var(--foam);
+  text-shadow: 0 0 18px var(--aqua), 0 0 40px rgba(15, 163, 177, 0.6);
+}
+
+#banner b {
+  display: block;
+  font-size: clamp(1.4rem, 4.2vw, 2.8rem);
+  font-weight: normal;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+#banner small {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: clamp(0.8rem, 1.6vw, 1.05rem);
+  letter-spacing: 0.3em;
+  opacity: 0.8;
+}
+
+#banner.show { animation: bannerin 3.6s ease both; }
+
+@keyframes bannerin {
+  0%   { opacity: 0; transform: translate(-50%, 14px); }
+  18%  { opacity: 0.95; transform: translate(-50%, 0); }
+  72%  { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(-50%, -14px); }
 }
