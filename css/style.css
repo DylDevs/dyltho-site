@@ -16,6 +16,7 @@ body {
   background: var(--background);
   color: var(--foam);
   line-height: 1.6;
+  min-height: 520vh;   /* long page = long dive: scroll to sink to the seabed */
 }
 
 header {
@@ -159,5 +160,86 @@ a:hover { color: var(--coral); text-shadow: 0 0 8px rgba(255, 122, 107, 0.6); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word, .float-text, .panel, header::after { animation: none !important; }
+  .word, .float-text, .panel, header::after, #hint { animation: none !important; }
+}
+
+/* ---------- DIVE GAUGE + SCROLL HINT (created by ocean.js) ---------- */
+#hud {
+  position: fixed;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 96px;
+  padding: 0.8rem 0.5rem;
+  border-radius: 18px;
+  text-align: center;
+  pointer-events: none;
+  background: rgba(3, 20, 34, 0.55);
+  border: 1px solid rgba(92, 225, 230, 0.3);
+  backdrop-filter: blur(6px);
+  font-size: 0.72rem;
+  line-height: 1.25;
+  color: var(--foam);
+}
+
+#hud .hz { color: var(--glow); font-weight: bold; text-shadow: 0 0 8px rgba(92, 225, 230, 0.6); }
+#hud .hm { font-size: 1rem; font-variant-numeric: tabular-nums; }
+
+#hud .hg {
+  position: relative;
+  width: 6px;
+  height: 120px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+#hud .hg i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: linear-gradient(180deg, #5ce1e6, #0a5a80 45%, #ffb347);
+}
+
+#hint {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  pointer-events: none;
+  text-align: center;
+  letter-spacing: 2px;
+  color: var(--foam);
+  text-shadow: 0 0 10px var(--aqua);
+  transition: opacity 0.6s;
+  animation: nudge 2.2s ease-in-out infinite;
+}
+
+#hint::after {
+  content: "";
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: 6px auto 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translate(-50%, 0); }
+  50%      { transform: translate(-50%, 6px); }
+}
+
+@media (max-width: 700px) {
+  #hud { width: 74px; right: 6px; font-size: 0.65rem; }
+  #hud .hg { height: 80px; }
 }
