@@ -31,7 +31,8 @@
 
   let W, H, D, U, WORLD, FH, WW, WC, cam = 0, camT = 0, lit = 1, dark = 0, prog = 0;
   let time = 0, mx = 0, my = 0, tx = 0, ty = 0, last = performance.now();
-  let far, mid, reef, wallC, wallH, wallY0, floorC, wreckC, chestC, cave, caus, ccx, cimg, anem, sharks, school, lant;
+  let R = 1, scaleDown = 1, Q = 0, ft = 0, gf = 0, fno = 0, maxScroll = 1;   // render scale, quality level, frame timing
+  let far, mid, reef, wallC, wallH, wallY0, floorC, wreckC, chestC, cave, caus, ccx, cimg, anem, sharks, school, lant, lant2;
   let fishes, jellies, bubbles, snow, kelp, deep, vents, sparks;
 
   const layer = (h = H) => {
@@ -63,10 +64,10 @@
   const banner = document.createElement('div'); banner.id = 'banner'; document.body.appendChild(banner);
   const ZD = { 'Sunlight Zone': '0', 'Twilight Zone': '200', 'Midnight Zone': '1,000', 'Abyssal Floor': '3,800', 'The Wreck': '4,100' };
   const hz = hud.querySelector('.hz'), hm = hud.querySelector('.hm'), hgi = hud.querySelector('i');
-  let zNow = '', mNow = -1;
+  let zNow = '', mNow = -1, hintNow = 1;
   function hudUpdate() {
     const m = Math.round(meters(prog) / 10) * 10, z = zone(prog);
-    if (m !== mNow) { mNow = m; hm.textContent = m.toLocaleString('en-GB') + ' m'; hgi.style.height = (prog * 100).toFixed(1) + '%'; }
+    if (m !== mNow) { mNow = m; hm.textContent = m.toLocaleString('en-GB') + ' m'; hgi.style.transform = 'scaleY(' + prog.toFixed(3) + ')'; }
     if (z !== zNow) {
       if (zNow) {                                                  // announce each new zone
         banner.innerHTML = `<b>${z}</b><small>${ZD[z]} m</small>`;
@@ -74,7 +75,8 @@
       }
       zNow = z; hz.textContent = z;
     }
-    hint.style.opacity = cam > H * .15 ? 0 : 1;
+    const ho = cam > H * .15 ? 0 : 1;
+    if (ho !== hintNow) { hintNow = ho; hint.style.opacity = ho; }
   }
 
   /* ================= static layers, painted once ================= */
@@ -205,7 +207,7 @@
 
   /* ---- the drop-off: the reef sits on a cliff that tapers away into the blue as you sink ---- */
   function paintWall() {
-    const y0 = H * .95, hh = H * 2.4, sc = Math.min(D, 1.25);
+    const y0 = H * .95, hh = H * 2.4, sc = Math.min(D, 1);
     wallY0 = y0; wallH = hh;
     const c = document.createElement('canvas'); c.width = W * sc; c.height = hh * sc;
     const x = c.getContext('2d'); x.scale(sc, sc); x.translate(0, -y0);        // paint in the same coordinates as the reef layer
@@ -443,8 +445,9 @@
     const x = j.x + Math.sin(time * .11 + j.ph) * W * .06, y = j.y + Math.sin(time * .15 * j.v + j.ph) * H * .16;
     const cr = j.c[0], cg = j.c[1], cb = j.c[2];
     ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-    for (let i = 0; i < 9; i++) {
-      const sx = (i / 8 - .5) * r * 1.6, ln = i % 3 ? .26 : .36;
+    const nt = Q ? 5 : 9;
+    for (let i = 0; i < nt; i++) {
+      const sx = (i / (nt - 1) - .5) * r * 1.6, ln = i % 3 ? .26 : .36;
       ctx.strokeStyle = `rgba(${cr},${cg},${cb},${.22 * al})`; ctx.lineWidth = i % 3 ? 1.2 : 2.6;
       ctx.beginPath(); ctx.moveTo(sx, r * .1);
       for (let k = 1; k <= 12; k++) ctx.lineTo(sx + Math.sin(time * 1.4 + i + k * .5) * r * .03 * k, r * .1 + k * r * ln);
@@ -538,7 +541,7 @@
   }
 
   function drawSiph() {
-    const e = deep.siph, n = 80, px = (t) => e.x + Math.sin(time * .5 + t * 6 + e.ph) * W * .035;
+    const e = deep.siph, n = Q ? 40 : 64, px = (t) => e.x + Math.sin(time * .5 + t * 6 + e.ph) * W * .035;
     ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(160,230,255,.22)'; ctx.beginPath();
     for (let i = 0; i < n; i++) { const t = i / n; ctx.lineTo(px(t), e.y - e.h / 2 + t * e.h); }
     ctx.stroke();
@@ -677,7 +680,7 @@
     ctx.lineTo(W, 0); ctx.fill(); ctx.restore();
   }
   function rays() {
-    if (lit < .03) return;
+    if (lit < .03 || Q > 1) return;
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 8; i++) {
       const x0 = (i + .5) / 8 * W * 1.3 - W * .15 + Math.sin(time * .15 + i) * 40, w = W * (.04 + .03 * Math.sin(i * 2.1)), sl = .35 + Math.sin(time * .1 + i) * .05;
@@ -688,15 +691,17 @@
     }
     ctx.globalCompositeOperation = 'source-over';
   }
-  function caustics() {
-    if (lit < .04) return;
-    const w = cimg.width, h = cimg.height, d = cimg.data, t = time;
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const a = fbm(i * .09 + t * .18, j * .09 - t * .12, 3), b = fbm(i * .09 - t * .14 + 5, j * .09 + t * .16 + 3, 3);
-      const c = Math.pow(clamp(1 - Math.abs(a - b) * 3.4), 6), k = (j * w + i) * 4;
-      d[k] = 200; d[k + 1] = 255; d[k + 2] = 255; d[k + 3] = c * 255 * (1 - j / h);
+  function caustics() {                                             // shimmering light web: refreshed a few times a second, not every frame
+    if (lit < .04 || Q > 1) return;
+    if (fno % (Q ? 8 : 4) === 0) {
+      const w = cimg.width, h = cimg.height, d = cimg.data, t = time;
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const a = fbm(i * .11 + t * .18, j * .11 - t * .12, 3), b = fbm(i * .11 - t * .14 + 5, j * .11 + t * .16 + 3, 3);
+        const c = Math.pow(clamp(1 - Math.abs(a - b) * 3.4), 6), k = (j * w + i) * 4;
+        d[k] = 200; d[k + 1] = 255; d[k + 2] = 255; d[k + 3] = c * 255 * (1 - j / h);
+      }
+      ccx.putImageData(cimg, 0, 0);
     }
-    ccx.putImageData(cimg, 0, 0);
     ctx.globalAlpha = .55 * lit; ctx.globalCompositeOperation = 'lighter';
     ctx.drawImage(caus, 0, 0, W, H * .6);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
@@ -721,12 +726,12 @@
     }
     ctx.globalCompositeOperation = 'source-over';
   }
-  function drawLantern(dt) {                                         // lanternfish: dark bodies, rows of glowing photophores
-    stepSchool(lant, dt, U * .13, lant.y + H * .12 * Math.sin(time * .17));
+  function drawLantern(dt, sc) {                                         // lanternfish: dark bodies, rows of glowing photophores
+    stepSchool(sc, dt, U * .13, sc.y + H * .12 * Math.sin(time * .17));
     ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6,22,38,.9)';
-    for (const f of lant.f) { const l = f.l * U * .007 + 4; ctx.beginPath(); ctx.moveTo(f.x - Math.cos(f.a) * l, f.y - Math.sin(f.a) * l); ctx.lineTo(f.x + Math.cos(f.a) * l, f.y + Math.sin(f.a) * l); ctx.stroke(); }
+    for (const f of sc.f) { const l = f.l * U * .007 + 4; ctx.beginPath(); ctx.moveTo(f.x - Math.cos(f.a) * l, f.y - Math.sin(f.a) * l); ctx.lineTo(f.x + Math.cos(f.a) * l, f.y + Math.sin(f.a) * l); ctx.stroke(); }
     ctx.globalCompositeOperation = 'lighter';
-    for (const f of lant.f) {
+    for (const f of sc.f) {
       const l = f.l * U * .007 + 4, c = Math.cos(f.a) * l, s = Math.sin(f.a) * l, b = .5 + .5 * Math.sin(time * 2 + f.p);
       ctx.fillStyle = `rgba(110,235,255,${.3 + .6 * b})`;
       for (const d of [-.55, -.1, .35]) { ctx.beginPath(); ctx.arc(f.x + c * d, f.y + s * d + 1.3, 1.3, 0, TAU); ctx.fill(); }
@@ -777,7 +782,7 @@
     const fa = clamp(1 - cam / (H * 2.5));
     if (fa < .02) return;
     ctx.lineWidth = 1; ctx.globalAlpha = fa;
-    for (const b of bubbles) {
+    for (const b of Q ? bubbles.slice(0, 19) : bubbles) {
       if (!still) { b.y -= b.v * dt; b.x += Math.sin(time * 2 + b.p) * .3; if (b.y < -10) { b.y = H + 10; b.x = rand(0, W); } }
       ctx.strokeStyle = 'rgba(220,250,255,.5)'; ctx.fillStyle = 'rgba(200,240,255,.07)';
       ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, TAU); ctx.fill(); ctx.stroke();
@@ -787,7 +792,7 @@
   }
   function drawSnow(dt) {                                            // marine snow, scrolls past faster as you sink
     ctx.globalCompositeOperation = 'lighter';
-    for (const s of snow) {
+    for (const s of Q ? snow.slice(0, snow.length >> 1) : snow) {
       if (!still) { s.y += s.v * dt; s.x += Math.sin(time * .3 + s.p) * 8 * dt; }
       const y = (((s.y - cam * (.25 + s.z * .6)) % H) + H) % H, x = ((s.x % W) + W) % W;
       ctx.fillStyle = `rgba(190,240,255,${s.a * (.35 + .65 * dark)})`; ctx.beginPath(); ctx.arc(x, y, s.r, 0, TAU); ctx.fill();
@@ -821,13 +826,15 @@
       })
     };
   }
+  function setRes() { R = D * scaleDown; cv.width = Math.round(W * R); cv.height = Math.round(H * R); }
   function build() {
-    D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; U = Math.min(W, H);
-    WORLD = Math.max(5.2 * H, document.documentElement.scrollHeight); FH = H * .5;
+    W = innerWidth; H = innerHeight; U = Math.min(W, H);
+    D = clamp(Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.6e6 / (W * H))), .6, 1.5);   // cap the pixel count so big screens stay smooth
+    WORLD = 6.8 * H; FH = H * .5; maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     WW = clamp(W * .5, 300, 760); WC = U * .16;
-    cv.width = W * D; cv.height = H * D;
+    setRes();
     far = paintFar(); mid = paintMid(); reef = paintReef(); wallC = paintWall(); floorC = paintFloor(); wreckC = paintWreck(WW); chestC = paintChest(WC);
-    caus = document.createElement('canvas'); caus.width = Math.ceil(W / 9); caus.height = Math.ceil(H * .6 / 9);
+    caus = document.createElement('canvas'); caus.width = Math.ceil(W / 11); caus.height = Math.ceil(H * .6 / 11);
     ccx = caus.getContext('2d'); cimg = ccx.createImageData(caus.width, caus.height);
 
     const L0 = clamp(W * .34, 240, 520), at = (p) => p * (WORLD - H) + H * .5;
@@ -837,7 +844,8 @@
       { x: W * .5, by: H * .42, y: H * .42, len: L0 * .3, dir: 1, v: 16, fog: .72, ph: 4 }
     ];
     school = mkSchool(clamp(Math.round(W * H / 16000), 40, 110), H / 2);
-    lant = mkSchool(56, at(.28));
+    lant = mkSchool(56, at(.24));
+    lant2 = mkSchool(48, at(.37));
     kelp = Array.from({ length: Math.round(W / 80) }, () => {
       const x = (Math.random() < .75 ? (Math.random() < .5 ? Math.random() * .3 : 1 - Math.random() * .3) : Math.random()) * W;
       return { x, y: sandY(x) + 6, h: rand(.3, .55) * H, w: rand(5, 10), p: rand(0, TAU), sw: rand(20, 45), z: Math.random() };
@@ -856,7 +864,7 @@
       gulper: { x: W * .8, y: at(.82), len: clamp(W * .3, 220, 420), dir: -1, v: 22, ph: 1 }
     };
     const JC = [[120, 230, 255], [255, 120, 220], [255, 190, 110], [160, 150, 255]];
-    jellies = Array.from({ length: 13 }, (_, i) => ({
+    jellies = Array.from({ length: Math.round(WORLD / H * 2.5) }, (_, i) => ({
       x: rand(.08, .92) * W, y: i < 3 ? rand(.3, .6) * H : rand(H * .9, WORLD - H * 1.4), s: rand(.7, 1.2) * U * (i < 3 ? .07 : .08),
       c: pick(JC), ph: rand(0, TAU), v: rand(.7, 1.1)
     }));
@@ -870,11 +878,22 @@
   }
 
   function frame(now) {
-    const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
+    if (!still && now - last < 10) { requestAnimationFrame(frame); return; }   // no need to draw faster than ~60-90 fps
+    const raw = now - last, dt = Math.min(.05, raw / 1000); last = now; time += dt; fno++;
+    if (!still && raw < 120) {                                       // quality governor: if the frame rate drops, ease off step by step
+      ft = ft ? ft + (raw - ft) * .05 : raw;
+      if (++gf > 150 && ft > 24) {
+        gf = 0;
+        if (Q < 1) Q = 1;
+        else if (scaleDown > .56) { scaleDown = Math.max(.56, scaleDown - .15); setRes(); }
+        else Q = 2;
+      }
+    }
     mx += (tx - mx) * .04; my += (ty - my) * .04;
-    cam = still ? camT : cam + (camT - cam) * clamp(dt * 6);          // the camera glides down as you scroll
-    lit = clamp(1 - cam / (H * 1.5)); dark = clamp(cam / (H * 3.4)); prog = cam / (WORLD - H);
-    ctx.setTransform(D, 0, 0, D, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    const dif = (camT - cam) * clamp(dt * 6), cap = H * 1.6 * dt;     // the camera glides down, never faster than 1.6 screens a second
+    cam = still ? camT : cam + Math.sign(dif) * Math.min(Math.abs(dif), cap);
+    prog = cam / (WORLD - H); lit = clamp(1 - prog / .32); dark = clamp(prog / .78);
+    ctx.setTransform(R, 0, 0, R, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     water(); surface(); rays(); caustics();
 
     const fadeA = clamp(1 - cam / (H * 1.15));
@@ -912,7 +931,8 @@
     if (cam < H * 1.2 && fadeA > .02) lure(fadeA);
     const iv = (y, pad) => y - cam > -pad && y - cam < H + pad;
     ctx.save(); ctx.translate(-mx * 22, -cam);                        // deep-water life, in world coordinates
-    if (iv(lant.y, H * .5)) drawLantern(still ? 0 : dt);
+    if (iv(lant.y, H * .5)) drawLantern(still ? 0 : dt, lant);
+    if (iv(lant2.y, H * .5)) drawLantern(still ? 0 : dt, lant2);
     for (const j of jellies) if (iv(j.y, H * .4)) jelly(j);
     if (iv(deep.siph.y, H * .7)) drawSiph();
     if (iv(deep.sub.y, H * .6)) drawSub(still ? 0 : dt);
@@ -928,12 +948,12 @@
     if (!still) requestAnimationFrame(frame);
   }
 
-  const onScroll = () => {
-    const m = document.documentElement.scrollHeight - innerHeight;
-    camT = (m > 20 ? clamp(scrollY / m) : 0) * (WORLD - H);
-  };
+  const onScroll = () => { camT = clamp(scrollY / maxScroll) * (WORLD - H); };
   addEventListener('mousemove', (e) => { tx = e.clientX / W - .5; ty = e.clientY / H - .5; });
   addEventListener('scroll', () => { onScroll(); if (still) frame(performance.now()); }, { passive: true });
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { build(); onScroll(); if (still) frame(performance.now()); }, 200); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => {
+    if (innerWidth !== W || Math.abs(innerHeight - H) > 160) build();     // ignore small height jitter (phone toolbars)
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight); onScroll(); if (still) frame(performance.now());
+  }, 200); });
   build(); onScroll(); requestAnimationFrame(frame);
 })();

@@ -16,7 +16,7 @@ body {
   background: var(--background);
   color: var(--foam);
   line-height: 1.6;
-  min-height: 520vh;   /* long page = long dive: scroll to sink to the seabed */
+  min-height: 1400vh;   /* page height = dive length: bigger number = slower, longer dive */
 }
 
 header {
@@ -109,12 +109,11 @@ a:hover { color: var(--coral); text-shadow: 0 0 8px rgba(255, 122, 107, 0.6); }
 .mini-nav a:hover { background: rgba(15, 163, 177, 0.35); }
 
 .panel {
-  background: rgba(6, 42, 67, 0.5);
+  background: linear-gradient(180deg, rgba(10, 58, 86, 0.74), rgba(5, 32, 52, 0.74));
   border: 1px solid rgba(92, 225, 230, 0.35);
   border-radius: 22px;
   padding: 1.2rem 1.5rem;
   margin: 1.5rem 0;
-  backdrop-filter: blur(8px);
   box-shadow: 0 0 28px rgba(15, 163, 177, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   animation: levitate 7s ease-in-out infinite alternate;
 }
@@ -157,9 +156,8 @@ a:hover { color: var(--coral); text-shadow: 0 0 8px rgba(255, 122, 107, 0.6); }
   border-radius: 18px;
   text-align: center;
   pointer-events: none;
-  background: rgba(3, 20, 34, 0.55);
+  background: rgba(3, 20, 34, 0.75);
   border: 1px solid rgba(92, 225, 230, 0.3);
-  backdrop-filter: blur(6px);
   font-size: 0.72rem;
   line-height: 1.25;
   color: var(--foam);
@@ -182,7 +180,9 @@ a:hover { color: var(--coral); text-shadow: 0 0 8px rgba(255, 122, 107, 0.6); }
   top: 0;
   left: 0;
   right: 0;
-  height: 0;
+  height: 100%;
+  transform-origin: top;
+  transform: scaleY(0);
   background: linear-gradient(180deg, #5ce1e6, #0a5a80 45%, #ffb347);
 }
 
