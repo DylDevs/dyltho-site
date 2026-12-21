@@ -12,7 +12,6 @@ const PAGES = [
     { label: 'Game development', href: 'projects.html#games' }
   ] },
   { key: 'hobbies', label: 'Hobbies', href: 'hobbies.html', children: [
-    { label: 'Counter-Strike', href: 'hobbies.html#cs' },
     { label: 'Travelling', href: 'hobbies.html#travel' }
   ] }
 ];

@@ -9,7 +9,7 @@
      3. Delete the sample blocks when you've replaced them. */
 const DOCS = [
   {
-    title: 'Example: my CV',
+    title: 'My CVs',
     type: 'pdf',
     file: '',
     tags: ['CV'],
@@ -18,20 +18,20 @@ const DOCS = [
     sample: true
   },
   {
-    title: 'Example: dissertation',
-    type: 'pdf',
+    title: 'Dissertation',
+    type: 'Docx',
     file: '',
     tags: ['Writing'],
-    blurb: 'One or two lines about what this document is and why it matters.',
+    blurb: 'My dissertation was on making an adaptive tutorial in video games, aimed to help peope who were struggling whilst at the same time, not making it boring for experienced players.',
     date: '2026',
     sample: true
   },
   {
     title: 'Example: policy brief',
-    type: 'word',
+    type: 'Docx',
     file: '',
     tags: ['Writing', 'Policy'],
-    blurb: 'Cards with the same tag show up together when you press that filter button.',
+    blurb: 'I promise Im working on it.',
     date: 'Nov 2026',
     sample: true
   },
@@ -40,7 +40,7 @@ const DOCS = [
     type: 'pdf',
     file: '',
     tags: ['Games'],
-    blurb: 'Replace me with a real one.',
+    blurb: 'I have one im just looking for it.',
     date: '2026',
     sample: true
   }
