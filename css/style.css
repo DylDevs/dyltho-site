@@ -1,10 +1,10 @@
 /* ---------- THEMES: every page sets <body data-scene="..."> and gets its own colours ---------- */
 body {
-  --aqua-rgb: 92, 225, 230;
-  --glow-rgb: 127, 243, 224;
-  --panel-rgb: 6, 42, 67;
-  --hdr-rgb: 10, 90, 125;
-  --coral-rgb: 255, 122, 107;
+  --aqua-rgb: 92, 225, 230;      /* main accent */
+  --glow-rgb: 127, 243, 224;     /* headings, links */
+  --panel-rgb: 6, 42, 67;        /* card background */
+  --hdr-rgb: 10, 90, 125;        /* header glow */
+  --coral-rgb: 255, 122, 107;    /* hover colour */
   --aqua: rgb(var(--aqua-rgb));
   --glow: rgb(var(--glow-rgb));
   --coral: rgb(var(--coral-rgb));
@@ -20,61 +20,33 @@ body {
   min-height: 100vh;
 }
 
-/* home = the dive. page height = dive length */
-body[data-scene="dive"] { min-height: 300vh; }
+/* home = the dive. page height = dive length: bigger number = slower, longer dive */
+body[data-scene="dive"] { min-height: 1800vh; }
 
 /* hobbies = bright tropical lagoon */
 body[data-scene="lagoon"] {
-  --aqua-rgb: 70, 230, 210;
-  --glow-rgb: 255, 240, 160;
-  --panel-rgb: 8, 92, 122;
-  --hdr-rgb: 20, 150, 180;
-  --coral-rgb: 255, 138, 122;
-  --foam: #f4ffff;
-  --radius: 30px;
+  --aqua-rgb: 70, 230, 210; --glow-rgb: 255, 240, 160; --panel-rgb: 8, 92, 122; --hdr-rgb: 20, 150, 180; --coral-rgb: 255, 138, 122;
+  --foam: #f4ffff; --radius: 30px;
   background: #0a6f8f;
 }
 
 /* portfolio = sunken temple archive */
 body[data-scene="ruins"] {
-  --aqua-rgb: 150, 225, 200;
-  --glow-rgb: 255, 214, 130;
-  --panel-rgb: 8, 46, 52;
-  --hdr-rgb: 30, 100, 100;
-  --coral-rgb: 255, 179, 107;
-  --foam: #fff4dc;
-  --radius: 12px;
-  --heading: Georgia, "Times New Roman", serif;
-  --wave-hue: -140deg;
+  --aqua-rgb: 150, 225, 200; --glow-rgb: 255, 214, 130; --panel-rgb: 8, 46, 52; --hdr-rgb: 30, 100, 100; --coral-rgb: 255, 179, 107;
+  --foam: #fff4dc; --radius: 12px; --heading: Georgia, "Times New Roman", serif; --wave-hue: -140deg;
   background: #061f26;
 }
 
 /* projects = deep-sea research station */
 body[data-scene="station"] {
-  --aqua-rgb: 120, 185, 255;
-  --glow-rgb: 255, 190, 90;
-  --panel-rgb: 8, 22, 40;
-  --hdr-rgb: 20, 50, 90;
-  --coral-rgb: 255, 179, 71;
-  --foam: #e6f0ff;
-  --radius: 6px;
-  --heading: Consolas, "Courier New", monospace;
-  --wave-hue: 25deg;
+  --aqua-rgb: 120, 185, 255; --glow-rgb: 255, 190, 90; --panel-rgb: 8, 22, 40; --hdr-rgb: 20, 50, 90; --coral-rgb: 255, 179, 71;
+  --foam: #e6f0ff; --radius: 6px; --heading: Consolas, "Courier New", monospace; --wave-hue: 25deg;
   background: #030b14;
 }
-
-body[data-scene="station"] .panel {
-  border-left: 3px solid var(--glow);
-}
-
-body[data-scene="station"] .panel h2 {
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 1.05rem;
-}
+body[data-scene="station"] .panel { border-left: 3px solid var(--glow); }
+body[data-scene="station"] .panel h2 { text-transform: uppercase; letter-spacing: 0.12em; font-size: 1.05rem; }
 
 * { box-sizing: border-box; }
-
 [id] { scroll-margin-top: 5rem; }
 
 /* ---------- HEADER + WAVES ---------- */
@@ -87,7 +59,7 @@ header {
   background: linear-gradient(180deg, rgba(var(--hdr-rgb), 0.6), transparent);
 }
 
-/* two layers of waves sliding past each other */
+/* two layers of waves sliding past each other (transform-only, so they cost almost nothing) */
 header::before,
 header::after {
   content: "";
@@ -115,15 +87,8 @@ header::before {
   animation: wave-b 24s linear infinite;
 }
 
-@keyframes wave-a {
-  from { transform: translateX(-1200px); }
-  to { transform: translateX(0); }
-}
-
-@keyframes wave-b {
-  from { transform: translateX(0); }
-  to { transform: translateX(-1800px); }
-}
+@keyframes wave-a { from { transform: translateX(-1200px); } to { transform: translateX(0); } }
+@keyframes wave-b { from { transform: translateX(0); } to { transform: translateX(-1800px); } }
 
 header h1 {
   margin: 0;
@@ -133,58 +98,27 @@ header h1 {
   text-shadow: 0 0 20px rgba(var(--glow-rgb), 0.75), 0 0 42px rgba(var(--aqua-rgb), 0.5);
 }
 
-main {
-  max-width: 700px;
-  margin: 2.5rem auto;
-  padding: 0 1.5rem;
-}
-
+main { max-width: 700px; margin: 2.5rem auto; padding: 0 1.5rem; }
 main.wrap { max-width: 1000px; }
 
-a {
-  color: var(--glow);
-  text-decoration: none;
-}
-
-a:hover {
-  color: var(--coral);
-  text-shadow: 0 0 8px rgba(var(--coral-rgb), 0.6);
-}
+a { color: var(--glow); text-decoration: none; }
+a:hover { color: var(--coral); text-shadow: 0 0 8px rgba(var(--coral-rgb), 0.6); }
 
 /* ---------- BACKDROP ---------- */
-.ocean {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-#sea {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
+.ocean { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+#sea { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* ---------- FLOATING TITLE ---------- */
-.float-text {
-  display: inline-block;
-  animation: bob 5s ease-in-out infinite alternate;
-}
+.float-text { display: inline-block; animation: bob 5s ease-in-out infinite alternate; }
 
 @keyframes bob {
   from { transform: translateY(0) rotate(-0.5deg); }
-  to { transform: translateY(-12px) rotate(0.5deg); }
+  to   { transform: translateY(-12px) rotate(0.5deg); }
 }
 
-/* ---------- MENU WITH HOVER DROPDOWNS ---------- */
+/* ---------- MENU WITH HOVER DROPDOWNS (built by js/site.js) ---------- */
 .mini-nav { margin-top: 1rem; }
-
-.mini-nav .item {
-  position: relative;
-  display: inline-block;
-}
+.mini-nav .item { position: relative; display: inline-block; }
 
 .mini-nav a {
   display: inline-block;
@@ -196,9 +130,7 @@ a:hover {
 }
 
 .mini-nav a:hover,
-.mini-nav a.here {
-  background: rgba(var(--aqua-rgb), 0.28);
-}
+.mini-nav a.here { background: rgba(var(--aqua-rgb), 0.28); }
 
 .mini-nav .drop {
   position: absolute;
@@ -218,25 +150,11 @@ a:hover {
   transition: opacity 0.18s, transform 0.18s, visibility 0.18s;
 }
 
-.mini-nav .drop a {
-  display: block;
-  margin: 0.1rem 0;
-  padding: 0.35rem 0.8rem;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-}
-
-.mini-nav .drop a:hover {
-  background: rgba(var(--aqua-rgb), 0.2);
-}
+.mini-nav .drop a { display: block; margin: 0.1rem 0; padding: 0.35rem 0.8rem; border: 0; border-radius: 10px; background: none; }
+.mini-nav .drop a:hover { background: rgba(var(--aqua-rgb), 0.2); }
 
 .mini-nav .item:hover .drop,
-.mini-nav .item:focus-within .drop {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(-50%) translateY(0);
-}
+.mini-nav .item:focus-within .drop { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
 
 /* ---------- PANELS + CHIPS ---------- */
 .panel {
@@ -249,41 +167,19 @@ a:hover {
   animation: levitate 7s ease-in-out infinite alternate;
 }
 
-.panel:nth-child(even) {
-  animation-duration: 9s;
-  animation-direction: alternate-reverse;
-}
-
-.panel h2,
-.panel h3 {
-  font-family: var(--heading);
-  margin-top: 0;
-}
-
+.panel:nth-child(even) { animation-duration: 9s; animation-direction: alternate-reverse; }
+.panel h2, .panel h3 { font-family: var(--heading); margin-top: 0; }
 .panel h2 { color: var(--glow); }
-
 .panel h3 { margin-top: 0.9rem; }
-
 .panel p:last-child { margin-bottom: 0; }
-
-.note {
-  opacity: 0.75;
-  font-size: 0.9rem;
-}
+.note { opacity: 0.75; font-size: 0.9rem; }
 
 @keyframes levitate {
   from { transform: translateY(0); }
-  to { transform: translateY(-8px); }
+  to   { transform: translateY(-8px); }
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 0; list-style: none; }
 
 .chips li {
   padding: 0.25rem 0.9rem;
@@ -292,22 +188,12 @@ a:hover {
   border: 1px solid rgba(var(--aqua-rgb), 0.6);
 }
 
-/* ---------- HOME: cards placed along the dive ---------- */
-main.dive {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 300vh;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  pointer-events: none;
-}
+/* ---------- HOME: cards placed along the dive (--p: 0 = surface, 1 = seabed) ---------- */
+main.dive { position: absolute; top: 0; left: 0; right: 0; height: 1800vh; max-width: none; margin: 0; padding: 0; pointer-events: none; }
 
 .stop {
   position: absolute;
-  top: calc(var(--p) * 220vh + 24vh);
+  top: calc(var(--p) * 1700vh + 14vh);
   left: 0;
   right: 0;
   width: min(700px, calc(100% - 3rem));
@@ -315,39 +201,17 @@ main.dive {
   pointer-events: auto;
 }
 
-.stop.l {
-  margin-left: max(1.5rem, 6%);
-  margin-right: auto;
-}
+.stop.l { margin-left: max(1.5rem, 6%); margin-right: auto; }
+.stop.r { margin-right: max(130px, 6%); margin-left: auto; }
 
-.stop.r {
-  margin-right: max(130px, 6%);
-  margin-left: auto;
-}
-
-@media (max-width: 900px) {
-  .stop.l,
-  .stop.r {
-    margin: 0 auto;
-  }
-}
+@media (max-width: 900px) { .stop.l, .stop.r { margin: 0 auto; } }
 
 /* ---------- PROJECTS + HOBBIES: grid of cards ---------- */
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.2rem;
-}
-
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; }
 .cards .panel { margin: 0; }
 
-/* ---------- PORTFOLIO: document cards ---------- */
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0 0 1.2rem;
-}
+/* ---------- PORTFOLIO: document cards (built by js/docs.js) ---------- */
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.2rem; }
 
 .filters button {
   font: inherit;
@@ -360,15 +224,9 @@ main.dive {
 }
 
 .filters button.on,
-.filters button:hover {
-  background: rgba(var(--aqua-rgb), 0.3);
-}
+.filters button:hover { background: rgba(var(--aqua-rgb), 0.3); }
 
-.docs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 1rem;
-}
+.docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
 
 .doc {
   display: block;
@@ -381,42 +239,14 @@ main.dive {
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
-a.doc:hover {
-  color: var(--foam);
-  text-shadow: none;
-  transform: translateY(-4px);
-  box-shadow: 0 0 30px rgba(var(--glow-rgb), 0.4);
-}
-
+a.doc:hover { color: var(--foam); text-shadow: none; transform: translateY(-4px); box-shadow: 0 0 30px rgba(var(--glow-rgb), 0.4); }
 .doc.sample { border-style: dashed; }
+.doc .kind { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.7rem; letter-spacing: 0.12em; color: var(--glow); background: rgba(var(--glow-rgb), 0.18); }
+.doc h3 { margin: 0.55rem 0 0.3rem; font-family: var(--heading); }
+.doc p { margin: 0 0 0.6rem; font-size: 0.92rem; opacity: 0.85; }
+.doc .meta { font-size: 0.78rem; opacity: 0.7; }
 
-.doc .kind {
-  display: inline-block;
-  padding: 0.1rem 0.55rem;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  color: var(--glow);
-  background: rgba(var(--glow-rgb), 0.18);
-}
-
-.doc h3 {
-  margin: 0.55rem 0 0.3rem;
-  font-family: var(--heading);
-}
-
-.doc p {
-  margin: 0 0 0.6rem;
-  font-size: 0.92rem;
-  opacity: 0.85;
-}
-
-.doc .meta {
-  font-size: 0.78rem;
-  opacity: 0.7;
-}
-
-/* ---------- DIVE GAUGE + SCROLL HINT ---------- */
+/* ---------- DIVE GAUGE + SCROLL HINT (created by ocean.js, home page only) ---------- */
 #hud {
   position: fixed;
   right: 14px;
@@ -439,25 +269,9 @@ a.doc:hover {
   color: #e2fbff;
 }
 
-#hud .hz {
-  color: #7ff3e0;
-  font-weight: bold;
-  text-shadow: 0 0 8px rgba(92, 225, 230, 0.6);
-}
-
-#hud .hm {
-  font-size: 1rem;
-  font-variant-numeric: tabular-nums;
-}
-
-#hud .hg {
-  position: relative;
-  width: 6px;
-  height: 120px;
-  border-radius: 3px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.12);
-}
+#hud .hz { color: #7ff3e0; font-weight: bold; text-shadow: 0 0 8px rgba(92, 225, 230, 0.6); }
+#hud .hm { font-size: 1rem; font-variant-numeric: tabular-nums; }
+#hud .hg { position: relative; width: 6px; height: 120px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, 0.12); }
 
 #hud .hg i {
   position: absolute;
@@ -506,26 +320,14 @@ a.doc:hover {
 
 @keyframes nudge {
   0%, 100% { transform: translate(-50%, 0); }
-  50% { transform: translate(-50%, 6px); }
+  50%      { transform: translate(-50%, 6px); }
 }
 
 @media (max-width: 700px) {
-  #hud {
-    width: 74px;
-    right: 6px;
-    font-size: 0.65rem;
-  }
-
+  #hud { width: 74px; right: 6px; font-size: 0.65rem; }
   #hud .hg { height: 80px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .float-text,
-  .panel,
-  header::before,
-  header::after,
-  #hint,
-  #hud .hz.flash {
-    animation: none !important;
-  }
+  .float-text, .panel, header::before, header::after, #hint, #hud .hz.flash { animation: none !important; }
 }
