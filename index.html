@@ -6,26 +6,68 @@
   <title>DYLANSSUPERDUPERSWAGWEBSITE</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-scene="dive" data-page="home">
   <div class="ocean">
     <canvas id="sea"></canvas>
-
   </div>
 
   <header>
     <h1 class="float-text">Dylans awesome website</h1>
     <p>its under construction rn bob the builder style</p>
-    <nav class="mini-nav">
-      <a href="index.html">Home</a>
-      <a href="about.html">About</a>
-    </nav>
+    <nav class="mini-nav" id="nav"></nav>
   </header>
 
-  <main>
-    <h2>Uhhhh im gonna put some stuff here probably</h2>
-    <h3>The UK's last counterstrike hope</h3>
+  <!-- Each card sits at a depth along the dive: --p is how deep (0 = surface, 1 = the seabed).
+       Change the number to move a card. class l / r pushes it left / right. -->
+  <main class="dive">
+    <section class="panel stop" style="--p: .015">
+      <h2>Uhhhh im gonna put some stuff here probably</h2>
+      <h3>The UK's last counterstrike hope</h3>
+    </section>
+
+    <section class="panel stop l" id="about" style="--p: .085">
+      <h2>About me</h2>
+      <p>highkey idk what to talk about</p>
+      <h3>Who I am</h3>
+      <p>lowk im the goat</p>
+    </section>
+
+    <section class="panel stop r" style="--p: .2">
+      <h2>What I do</h2>
+      <p>I graduated so im still the goat</p>
+    </section>
+
+    <section class="panel stop l" style="--p: .31">
+      <h2>Stuff i can do</h2>
+      <ul class="chips">
+        <li>C++</li>
+        <li>C#</li>
+        <li>Unity</li>
+        <li>Game engines</li>
+        <li>Academic writing</li>
+        <li>Lua</li>
+        <li>Research</li>
+      </ul>
+    </section>
+
+    <section class="panel stop r" style="--p: .5">
+      <h2>Where I'm headed</h2>
+      <p>bed</p>
+    </section>
+
+    <section class="panel stop l" style="--p: .68">
+      <h2>Off duty</h2>
+      <p>bed</p>
+      <p class="note">more on the <a href="hobbies.html">hobbies page</a></p>
+    </section>
+
+    <section class="panel stop" id="contact" style="--p: 1">
+      <h2>Contact</h2>
+      <p><a href="mailto:dylthohug@gmail.com">Email- dylthohug@gmail.com</a></p>
+    </section>
   </main>
 
+  <script src="js/site.js"></script>
   <script src="js/ocean.js"></script>
 </body>
 </html>
