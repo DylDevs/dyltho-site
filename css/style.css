@@ -98,6 +98,11 @@ header h1 {
   text-shadow: 0 0 20px rgba(var(--glow-rgb), 0.75), 0 0 42px rgba(var(--aqua-rgb), 0.5);
 }
 
+/* home page: no big title, just the menu */
+header.slim { padding: 1.2rem 1rem 0; background: none; }
+header.slim::before, header.slim::after { display: none; }
+header.slim .mini-nav { margin: 0; }
+
 main { max-width: 700px; margin: 2.5rem auto; padding: 0 1.5rem; }
 main.wrap { max-width: 1000px; }
 
@@ -187,24 +192,6 @@ a:hover { color: var(--coral); text-shadow: 0 0 8px rgba(var(--coral-rgb), 0.6);
   background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.35), rgba(var(--aqua-rgb), 0.14) 60%);
   border: 1px solid rgba(var(--aqua-rgb), 0.6);
 }
-
-/* ---------- HOME: cards placed along the dive (--p: 0 = surface, 1 = seabed) ---------- */
-main.dive { position: absolute; top: 0; left: 0; right: 0; height: 1800vh; max-width: none; margin: 0; padding: 0; pointer-events: none; }
-
-.stop {
-  position: absolute;
-  top: calc(var(--p) * 1700vh + 14vh);
-  left: 0;
-  right: 0;
-  width: min(700px, calc(100% - 3rem));
-  margin: 0 auto;
-  pointer-events: auto;
-}
-
-.stop.l { margin-left: max(1.5rem, 6%); margin-right: auto; }
-.stop.r { margin-right: max(130px, 6%); margin-left: auto; }
-
-@media (max-width: 900px) { .stop.l, .stop.r { margin: 0 auto; } }
 
 /* ---------- PROJECTS + HOBBIES: grid of cards ---------- */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; }
@@ -324,8 +311,9 @@ a.doc:hover { color: var(--foam); text-shadow: none; transform: translateY(-4px)
 }
 
 @media (max-width: 700px) {
-  #hud { width: 74px; right: 6px; font-size: 0.65rem; }
-  #hud .hg { height: 80px; }
+  #hud { top: auto; bottom: 14px; right: 8px; transform: none; flex-direction: row; width: auto; gap: 0.6rem; padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.7rem; }
+  #hud .hg { display: none; }
+  #hud .hm { font-size: 0.8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

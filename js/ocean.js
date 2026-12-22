@@ -844,15 +844,17 @@
     return c;
   }
   function rays() {
-    if (lit < .03 || Q > 1) return;
+    const la = lit * clamp(1 - cam / (H * 2.6));                    // beams fade with real depth, not just dive progress
+    if (la < .03 || Q > 1) return;
     const w = W * 1.3, h = H * .85;
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = lit; ctx.drawImage(raysC, -W * .15 + Math.sin(time * .15) * 40, 0, w, h);
-    ctx.globalAlpha = lit * .6; ctx.drawImage(raysC, -W * .09 + Math.sin(time * .11 + 2) * 50, 0, w, h);
+    ctx.globalAlpha = la; ctx.drawImage(raysC, -W * .15 + Math.sin(time * .15) * 40, 0, w, h);
+    ctx.globalAlpha = la * .6; ctx.drawImage(raysC, -W * .09 + Math.sin(time * .11 + 2) * 50, 0, w, h);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
   function caustics() {                                             // shimmering light web: a few rows per frame keeps the cost flat
-    if (lit < .04 || Q > 1) return;
+    const la = lit * clamp(1 - cam / (H * 1.2));                    // the light web only dances on the seabed in the shallows
+    if (la < .04 || Q > 1) return;
     const w = cimg.width, h = cimg.height, d = cimg.data, t = time, step = Q ? 8 : 4;
     for (let j = fno % step; j < h; j += step) for (let i = 0; i < w; i++) {
       const a = fbm(i * .11 + t * .18, j * .11 - t * .12, 3), b = fbm(i * .11 - t * .14 + 5, j * .11 + t * .16 + 3, 3);
@@ -860,7 +862,7 @@
       d[k] = 200; d[k + 1] = 255; d[k + 2] = 255; d[k + 3] = c * 255 * (1 - j / h);
     }
     ccx.putImageData(cimg, 0, 0);
-    ctx.globalAlpha = .55 * lit; ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = .55 * la; ctx.globalCompositeOperation = 'lighter';
     ctx.drawImage(caus, 0, 0, W, H * .6);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
