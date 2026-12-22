@@ -64,6 +64,8 @@
   const hint = document.createElement('div'); hint.id = 'hint'; hint.textContent = 'Scroll to dive'; if (isDive) document.body.appendChild(hint);
   const hz = hud.querySelector('.hz'), hm = hud.querySelector('.hm'), hgi = hud.querySelector('i');
   let zNow = '', mNow = -1, hintNow = 1;
+  const hdrEl = isDive ? document.querySelector('body > header') : null;   // the home-page title fades in step with the camera
+  let hdrNow = '';
   function hudUpdate() {
     const m = Math.round(meters(prog) / 10) * 10, z = zone(prog);
     if (m !== mNow) { mNow = m; hm.textContent = m.toLocaleString('en-GB') + ' m'; hgi.style.transform = 'scaleY(' + prog.toFixed(3) + ')'; }
@@ -1272,9 +1274,10 @@
       if (!still) requestAnimationFrame(frame);
       return;
     }
-    const dif = (camT - cam) * clamp(dt * 6), cap = H * 1.6 * dt;     // the camera glides down, never faster than 1.6 screens a second
+    const gap = camT - cam, ag = Math.abs(gap), dif = gap * clamp(dt * (6 + Math.min(14, ag / H))), cap = Math.max(H * 1.6, ag * 8) * dt;   // gentle glide for small moves; after a big jump (dragging the scrollbar) it catches up in well under a second
     cam = still ? camT : cam + Math.sign(dif) * Math.min(Math.abs(dif), cap);
     prog = cam / (WORLD - H); lit = clamp(1 - prog / .32); dark = clamp(prog / .78);
+    if (hdrEl) { const o = clamp(1.4 - cam / (H * .5)).toFixed(2); if (o !== hdrNow) { hdrNow = o; hdrEl.style.opacity = o; } }
     ctx.setTransform(R, 0, 0, R, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     water(); surface(); rays(); caustics();
 
